@@ -1,13 +1,14 @@
 #' Generate a complete calibration-validation report in PDF
 #'
 #' @param ajuste A `valcurva_fit` object.
-#' @param arquivo Output PDF path.
+#' @param arquivo Output PDF path. By default, a temporary file is used so the
+#'   function does not write to the user's working directory.
 #' @param titulo Title shown in the report.
 #' @param criterios Optional acceptance criteria forwarded to [avaliar_adequacao()].
 #' @param quiet Logical; suppress R Markdown progress messages.
 #' @return Invisibly, the normalized path to the generated PDF.
 #' @export
-gerar_relatorio_pdf <- function(ajuste, arquivo = "relatorio-calibracao.pdf",
+gerar_relatorio_pdf <- function(ajuste, arquivo = file.path(tempdir(), "relatorio-calibracao.pdf"),
                                 titulo = "Relatorio de validacao da curva de calibracao",
                                 criterios = list(), quiet = TRUE) {
   if (!inherits(ajuste, "valcurva_fit")) .valcurva_abort("`ajuste` deve ser um objeto `valcurva_fit`.")

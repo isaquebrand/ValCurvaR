@@ -6,7 +6,7 @@
 \usage{
 gerar_relatorio_pdf(
   ajuste,
-  arquivo = "relatorio-calibracao.pdf",
+  arquivo = file.path(tempdir(), "relatorio-calibracao.pdf"),
   titulo = "Relatorio de validacao da curva de calibracao",
   criterios = list(),
   quiet = TRUE
@@ -15,7 +15,8 @@ gerar_relatorio_pdf(
 \arguments{
 \item{ajuste}{A \code{valcurva_fit} object.}
 
-\item{arquivo}{Output PDF path.}
+\item{arquivo}{Output PDF path. By default, a temporary file is used so the
+function does not write to the user's working directory.}
 
 \item{titulo}{Title shown in the report.}
 
