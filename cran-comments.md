@@ -23,7 +23,17 @@ This is an update of ValCurvaR from 0.1.0 to 0.1.1.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes (local Windows check).
+0 errors | 0 warnings | 0 notes (local Windows check and GitHub Actions).
+
+win-builder (R-devel) reports 1 NOTE from the incoming feasibility check:
+
+    Possibly misspelled words in DESCRIPTION:
+      Cantwell (14:67)
+      Eurachem (13:60)
+
+Both are spelled correctly: Eurachem is the European network of analytical
+chemistry organisations that publishes the method validation guide, and
+Cantwell is the editor of its 3rd edition.
 
 ## Reverse dependencies
 
