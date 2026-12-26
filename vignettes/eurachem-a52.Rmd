@@ -1,8 +1,8 @@
 ---
-title: "Eurachem A5.2: OLS, WLS e diagnosticos da curva analitica"
+title: "Eurachem A5.2: OLS, WLS and calibration curve diagnostics"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Eurachem A5.2: OLS, WLS e diagnosticos da curva analitica}
+  %\VignetteIndexEntry{Eurachem A5.2: OLS, WLS and calibration curve diagnostics}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -12,16 +12,16 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(ValCurvaR)
 ```
 
-## Objetivo
+## Aim
 
-Esta vinheta aplica o fluxo do `ValCurvaR` aos dados da Tabela A5.2 do guia
-Eurachem/CITAC. Os dados sao mantidos no formato longo: cada uma das tres
-replicatas continua disponivel para avaliar a variabilidade e a falta de ajuste.
+This vignette applies the `ValCurvaR` workflow to the data of Table A5.2 of
+the Eurachem/CITAC guide CG 4. The data are kept in long format: each of the
+three replicates remains available to assess variability and lack of fit.
 
-O exemplo demonstra a analise; ele nao estabelece, por si so, um criterio de
-aceitacao universal para uma tecnica ou matriz.
+The example demonstrates the analysis; it does not, by itself, establish a
+universal acceptance criterion for a technique or matrix.
 
-## Dados e ajuste inicial
+## Data and initial fit
 
 ```{r dados}
 dados <- dados_eurachem_a52()
@@ -34,7 +34,7 @@ ols
 wls
 ```
 
-## Variabilidade, ajuste e influencia
+## Variability, fit and influence
 
 ```{r diagnosticos}
 diag_ols <- diagnosticar_curva(ols)
@@ -45,41 +45,65 @@ diag_ols$mandel
 diag_ols$avisos
 ```
 
-O teste de falta de ajuste usa a variacao entre replicatas para separar erro
-puro de desvio da reta. Portanto, ele deixa de estar disponivel quando os dados
-ja foram agregados por nivel.
+The lack-of-fit test uses the scatter between replicates to separate pure
+error from the deviation of the means from the line. It is therefore not
+available once the data have been averaged by level.
 
-## Comparacao entre OLS e WLS
+## Comparing OLS and WLS
 
 ```{r comparacao}
 comparar_modelos(ols, wls)
 ```
 
-O maior `R2` nao decide qual modelo deve ser usado. A comparacao deve incluir o
-padrao dos residuos, a justificativa dos pesos e o desempenho de retrocalculo na
-faixa de uso pretendida.
+The larger `R2` does not decide which model to use. The comparison must
+include the residual pattern, the justification of the weights and the
+back-calculation performance over the intended working range.
 
 ```{r graficos, fig.width = 8, fig.height = 7}
 painel_calibracao(wls)
 ```
 
-## Retrocálculo
+## Back-calculation
 
 ```{r retrocalculo}
 retrocalcular_concentracao(wls, sinal = c(0.133, 0.180), k = 1)
 ```
 
-O retrocalculo usa o modelo `x = (y - a) / b` e a propagacao GUM conserva o
-termo de covariancia entre `a` e `b`. Quando `u_sinal` nao e informado, o
-pacote usa o desvio-padrao residual dividido por `sqrt(k)` como estimativa
-derivada dos dados. A decisao metrologica final deve considerar as demais
-fontes de incerteza relevantes ao procedimento.
+The back-calculation inverts the fitted curve and the GUM propagation keeps
+the covariance between the coefficients. When `u_sinal` is not supplied, the
+signal uncertainty comes from the fit: for OLS, the residual standard
+deviation divided by `sqrt(k)`; for WLS, the signal variance at the
+back-calculated concentration (`escala / w(x)`) divided by `k`. The final
+metrological decision must consider the other uncertainty sources relevant to
+the procedure.
 
-## Criterios e rastreabilidade da decisao
+The function warns, without stopping the calculation, when the curve shows
+significant lack of fit at the 5% level and when the concentration falls
+outside the calibrated range; the column `dentro_faixa` records the second
+condition. In either case the calculated uncertainty should not be used
+without reviewing the model or the range. With these data the straight line
+shows significant lack of fit, so the warning appears below; de Magalhaes et
+al. (2024) reach the same conclusion and move to a quadratic fit
+(`grau = 2`).
 
-Os limites sao definidos pelo usuario, pois nao ha um unico limite de CV ou
-erro relativo valido para todos os metodos e matrizes. O pacote registra tanto
-os criterios fornecidos como aqueles que permaneceram nao avaliados.
+## Monte Carlo
+
+The propagation above is first order. `incerteza_monte_carlo()` propagates
+the distributions (JCGM 101), inverts the curve exactly in every trial and
+validates the GUM result; the uncertainty of the standards' concentrations
+can be included with `u_padroes`.
+
+```{r monte-carlo}
+mc <- incerteza_monte_carlo(wls, sinal = 0.133, k = 1, n = 1e5, semente = 1)
+mc[, c("concentracao_gum", "u_gum", "u_mc", "limite_inferior_mc",
+       "limite_superior_mc", "gum_validado")]
+```
+
+## Criteria and traceability of the decision
+
+The limits are set by the user, because no single CV or relative-error limit
+is valid for every method and matrix. The package records both the criteria
+supplied and those that remained unassessed.
 
 ```{r adequacao}
 avaliar_adequacao(

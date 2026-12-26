@@ -1,7 +1,7 @@
 ---
 title: "`r params$titulo`"
 author: "ValCurvaR"
-date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+date: "`r format(Sys.Date(), '%Y-%m-%d')`"
 output:
   pdf_document:
     toc: true
@@ -9,7 +9,7 @@ output:
     toc_depth: 2
 params:
   ajuste: !r NULL
-  titulo: "Relatorio de validacao da curva de calibracao"
+  titulo: "Calibration curve validation report"
   criterios: !r list()
 ---
 
@@ -17,7 +17,7 @@ params:
 knitr::opts_chunk$set(echo=FALSE, warning=FALSE, message=FALSE, fig.width=6.5, fig.height=4.2, fig.align="center")
 ajuste <- params$ajuste; stopifnot(inherits(ajuste, "valcurva_fit"))
 diag <- ajuste$diagnosticos; dados <- ajuste$dados; alpha <- 0.05
-## Tabelas sem indice, centralizadas e com no maximo quatro casas decimais.
+## Tables without row names, centred, with at most four decimal places.
 tabela <- function(x, caption) {
   x <- as.data.frame(x, check.names=FALSE)
   rownames(x) <- NULL
@@ -26,164 +26,164 @@ tabela <- function(x, caption) {
   knitr::asis_output(paste0("\\begin{center}\n\\textbf{", caption, "}\\\\[0.4em]\n",
                             saida, "\n\\end{center}"))
 }
-decisao <- function(p, disponivel=TRUE) if (!isTRUE(disponivel) || !is.finite(p)) "Nao avaliado" else if (p < alpha) "Rejeitar H0" else "Nao rejeitar H0"
+decisao <- function(p, disponivel=TRUE) if (!isTRUE(disponivel) || !is.finite(p)) "Not assessed" else if (p < alpha) "Reject H0" else "Do not reject H0"
 teste <- function(nome, z, h0, finalidade, p=NULL) {
-  if (is.null(z) || identical(z$disponivel, FALSE)) return(data.frame(Teste=nome, `Hipotese nula (H0)`=h0, Finalidade=finalidade, Estatistica=NA_real_, `p-valor`=NA_real_, Decisao="Nao avaliado"))
+  if (is.null(z) || identical(z$disponivel, FALSE)) return(data.frame(Test=nome, `Null hypothesis (H0)`=h0, Purpose=finalidade, Statistic=NA_real_, `p-value`=NA_real_, Decision="Not assessed"))
   e <- if (!is.null(z$estatistica)) unname(z$estatistica) else if (!is.null(z$statistic)) unname(z$statistic[[1]]) else NA_real_
   pv <- if (!is.null(p)) p else if (!is.null(z$p_valor)) z$p_valor else if (!is.null(z$p.value)) z$p.value else if (!is.null(z$p_valor_aproximado)) z$p_valor_aproximado else NA_real_
-  data.frame(Teste=nome, `Hipotese nula (H0)`=h0, Finalidade=finalidade, Estatistica=e, `p-valor`=pv, Decisao=decisao(pv))
+  data.frame(Test=nome, `Null hypothesis (H0)`=h0, Purpose=finalidade, Statistic=e, `p-value`=pv, Decision=decisao(pv))
 }
-normalidade <- rbind(teste("Shapiro-Wilk",diag$normalidade$shapiro_wilk,"os residuos seguem distribuicao normal","avaliar normalidade dos residuos"),teste("Anderson-Darling",diag$normalidade$anderson_darling,"os residuos seguem distribuicao normal","avaliar normalidade, com enfase nas caudas"),teste("Kolmogorov-Smirnov-Lilliefors",diag$normalidade$kolmogorov_smirnov_lilliefors,"os residuos seguem distribuicao normal","avaliar normalidade com media e DP estimados"),teste("Ryan-Joiner",diag$normalidade$ryan_joiner,"os residuos seguem distribuicao normal","avaliar correlacao com quantis normais",if(is.numeric(diag$normalidade$ryan_joiner$p_valor)) diag$normalidade$ryan_joiner$p_valor else NA_real_))
-homocedasticidade <- rbind(teste("Brown-Forsythe",diag$homocedasticidade,"as variancias dos niveis sao iguais","testar homocedasticidade de forma robusta"),teste("Breusch-Pagan",diag$breusch_pagan,"a variancia dos residuos e constante","testar variancia em funcao do ajuste"),teste("Goldfeld-Quandt",diag$goldfeld_quandt,"a variancia e constante ao longo da concentracao","detectar mudanca de variancia no intervalo"),teste("Cochran",diag$cochran,"nenhuma variancia por nivel e desproporcional","comparar a maior variancia entre niveis"))
-independencia <- rbind(teste("Durbin-Watson",diag$independencia$durbin_watson,"nao ha autocorrelacao serial dos residuos","avaliar independencia dos residuos"),teste("Breusch-Godfrey",diag$independencia$breusch_godfrey,"nao ha autocorrelacao serial dos residuos","avaliar autocorrelacao de ordem maior"))
-linearidade <- rbind(teste("Falta de ajuste",diag$falta_ajuste,"o modelo linear representa adequadamente a media em cada nivel","comparar falta de ajuste com erro puro"),teste("Mandel",diag$mandel,"o termo quadratico nao melhora o modelo linear","investigar curvatura"))
+normalidade <- rbind(teste("Shapiro-Wilk",diag$normalidade$shapiro_wilk,"the residuals are normally distributed","assess normality of the residuals"),teste("Anderson-Darling",diag$normalidade$anderson_darling,"the residuals are normally distributed","assess normality, with emphasis on the tails"),teste("Kolmogorov-Smirnov-Lilliefors",diag$normalidade$kolmogorov_smirnov_lilliefors,"the residuals are normally distributed","assess normality with estimated mean and SD"),teste("Ryan-Joiner",diag$normalidade$ryan_joiner,"the residuals are normally distributed","assess correlation with normal quantiles",if(is.numeric(diag$normalidade$ryan_joiner$p_valor)) diag$normalidade$ryan_joiner$p_valor else NA_real_))
+homocedasticidade <- rbind(teste("Brown-Forsythe",diag$homocedasticidade,"the level variances are equal","robust test of homoscedasticity"),teste("Breusch-Pagan",diag$breusch_pagan,"the residual variance is constant","test variance as a function of the fit"),teste("Goldfeld-Quandt",diag$goldfeld_quandt,"the variance is constant across concentration","detect a change of variance over the range"),teste("Cochran",diag$cochran,"no level variance is disproportionate","compare the largest variance among levels"))
+independencia <- rbind(teste("Durbin-Watson",diag$independencia$durbin_watson,"there is no serial autocorrelation of the residuals","assess independence of the residuals"),teste("Breusch-Godfrey",diag$independencia$breusch_godfrey,"there is no serial autocorrelation of the residuals","assess higher-order autocorrelation"))
+linearidade <- rbind(teste("Lack of fit",diag$falta_ajuste,"the model adequately represents the mean at each level","compare lack of fit with pure error"),teste("Mandel",diag$mandel,"the quadratic term does not improve the linear model","investigate curvature"))
 adequacao <- avaliar_adequacao(ajuste, params$criterios); niveis <- diag$resumo_niveis; n_rep <- range(niveis$n)
-dados_largos <- reshape(data.frame(concentracao=dados$.x, replica=ave(dados$.y,dados$.x,FUN=seq_along), sinal=dados$.y),idvar="concentracao",timevar="replica",direction="wide"); names(dados_largos) <- sub("sinal\\.","Replica ",names(dados_largos)); names(dados_largos)[1] <- "Concentracao"
-coeficientes <- as.data.frame(summary(ajuste$modelo)$coefficients); names(coeficientes) <- c("Estimativa","Erro padrao","t","p-valor"); coeficientes$Decisao <- ifelse(coeficientes[["p-valor"]]<alpha,"Rejeitar H0: coeficiente = 0","Nao rejeitar H0: coeficiente = 0")
-pesos_tabela <- data.frame(Observacao=seq_len(nrow(dados)),Concentracao=dados$.x,Sinal=dados$.y,Peso=ajuste$pesos)
+dados_largos <- reshape(data.frame(concentracao=dados$.x, replica=ave(dados$.y,dados$.x,FUN=seq_along), sinal=dados$.y),idvar="concentracao",timevar="replica",direction="wide"); names(dados_largos) <- sub("sinal\\.","Replicate ",names(dados_largos)); names(dados_largos)[1] <- "Concentration"
+coeficientes <- as.data.frame(summary(ajuste$modelo)$coefficients); coeficientes[[2]] <- sqrt(diag(ValCurvaR:::.covariancia(ajuste))); coeficientes[[3]] <- coeficientes[[1]] / coeficientes[[2]]; coeficientes[[4]] <- 2 * stats::pt(abs(coeficientes[[3]]), stats::df.residual(ajuste$modelo), lower.tail = FALSE); names(coeficientes) <- c("Estimate","Standard error","t","p-value"); coeficientes$Decision <- ifelse(coeficientes[["p-value"]]<alpha,"Reject H0: coefficient = 0","Do not reject H0: coefficient = 0")
+pesos_tabela <- data.frame(Observation=seq_len(nrow(dados)),Concentration=dados$.x,Signal=dados$.y,Weight=ajuste$pesos)
 influencia <- diag$influencia; colunas_inf <- c("concentracao","sinal","residuo_studentizado","alavancagem","cook","dffits","dfbeta_intercepto","dfbeta_inclinacao")
 alerta <- influencia$flag_cook|influencia$flag_alavancagem|influencia$flag_dffits|influencia$flag_dfbeta|influencia$flag_studentizado; investigar <- influencia[alerta,colunas_inf,drop=FALSE]
-if(!nrow(investigar)) investigar <- data.frame(mensagem="Nenhuma observacao atingiu os limites de triagem; isto nao substitui a avaliacao metrologica.")
+if(!nrow(investigar)) investigar <- data.frame(mensagem="No observation reached the screening limits; this does not replace the metrological assessment.")
 influencia_exibicao <- influencia[,colunas_inf,drop=FALSE]
-nomes_influencia <- c("Concentracao","Sinal","Residuo studentizado","Alavancagem","Distancia de Cook","DFFITS","DFBETA do intercepto","DFBETA da inclinacao")
+nomes_influencia <- c("Concentration","Signal","Studentized residual","Leverage","Cook's distance","DFFITS","DFBETA intercept","DFBETA slope")
 names(influencia_exibicao) <- nomes_influencia
 if (ncol(investigar) == length(nomes_influencia)) names(investigar) <- nomes_influencia
 resultado_teste <- function(x) {
-  p_nome <- grep("^p[.-]valor$", names(x), value=TRUE)
-  saida <- x[,c("Teste","Estatistica",p_nome,"Decisao"),drop=FALSE]
-  names(saida)[3] <- "p-valor"
+  p_nome <- grep("^p[.-]value$", names(x), value=TRUE)
+  saida <- x[,c("Test","Statistic",p_nome,"Decision"),drop=FALSE]
+  names(saida)[3] <- "p-value"
   saida
 }
-residuos_extremos <- influencia_exibicao[,c("Concentracao","Sinal","Residuo studentizado"),drop=FALSE]
-medidas_influencia <- influencia_exibicao[,c("Alavancagem","Distancia de Cook","DFFITS","DFBETA do intercepto","DFBETA da inclinacao"),drop=FALSE]
-if (ncol(investigar) > 1L) investigar <- investigar[,c("Concentracao","Sinal","Residuo studentizado","Alavancagem","Distancia de Cook"),drop=FALSE]
+residuos_extremos <- influencia_exibicao[,c("Concentration","Signal","Studentized residual"),drop=FALSE]
+medidas_influencia <- influencia_exibicao[,c("Leverage","Cook's distance","DFFITS","DFBETA intercept","DFBETA slope"),drop=FALSE]
+if (ncol(investigar) > 1L) investigar <- investigar[,c("Concentration","Signal","Studentized residual","Leverage","Cook's distance"),drop=FALSE]
 ```
 
 \newpage
 
-# Objetivo
+# Aim
 
-Documentar de forma rastreavel a avaliacao da curva de calibracao analitica, desde os dados brutos e sua precisao por nivel ate a estimacao do modelo, seus pressupostos, testes de adequacao, diagnosticos de residuos e influencia. O relatorio apoia a decisao tecnica sobre a aplicabilidade do modelo na faixa estudada; ele nao aprova uma curva apenas por $R^2$ e nao exclui observacoes automaticamente.
+To document, in a traceable way, the assessment of the analytical calibration curve: from the raw data and their precision per level to the estimation of the model, its assumptions, adequacy tests, residual diagnostics and influence. The report supports the technical decision on the applicability of the model over the range studied; it does not approve a curve on $R^2$ alone and does not exclude observations automatically.
 
-# Referencias
+# References
 
-As referencias abaixo sustentam os criterios e metodos utilizados. A decisao estatistica no relatorio adota, quando houver p-valor disponivel, nivel de significancia de 5%.
+The references below support the criteria and methods used. Whenever a p-value is available, the statistical decision in this report uses a 5% significance level.
 
-1. **ISO 8466-1:2021.** *Water quality -- Calibration and evaluation of analytical methods -- Part 1: Statistical evaluation of the linear calibration function.* Fundamenta a avaliacao estatistica de funcoes lineares de calibracao, incluindo verificacao de ajuste e uso de replicatas.
-2. **Eurachem (2014).** *The Fitness for Purpose of Analytical Methods: A Laboratory Guide to Method Validation and Related Topics.* Orienta a validacao de metodos analiticos, a avaliacao de linearidade, precisao, vies e adequacao ao uso pretendido.
-3. **ICH Q2(R2) (2023).** *Validation of Analytical Procedures.* Apresenta expectativas regulatorias para validacao, desenho experimental e avaliacao de desempenho de procedimentos analiticos.
-4. **Montgomery, D. C.; Peck, E. A.; Vining, G. G. (2021).** *Introduction to Linear Regression Analysis*, 6. ed. Wiley. Referencia para estimacao por minimos quadrados, testes de coeficientes, diagnosticos de residuos, alavancagem e distancia de Cook.
-5. **ValCurvaR.** Pacote que organiza a validacao, o ajuste OLS/WLS, os diagnosticos, retrocalculo e graficos deste relatorio. Utiliza `stats` (regressao linear e testes basicos), `lmtest` (Breusch-Pagan, Goldfeld-Quandt, Durbin-Watson e Breusch-Godfrey), `nortest` (Anderson-Darling e Lilliefors), `outliers` (Grubbs), `graphics` e `grDevices` (graficos); `knitr` e `rmarkdown` fazem a geracao do documento.
+1. **ISO 8466-1:2021.** *Water quality -- Calibration and evaluation of analytical methods -- Part 1: Statistical evaluation of the linear calibration function.* Basis for the statistical evaluation of linear calibration functions, including the check of fit and the use of replicates.
+2. **Cantwell, H. (ed.) (2025).** *Eurachem Guide: The Fitness for Purpose of Analytical Methods: A Laboratory Guide to Method Validation and Related Topics*, 3rd ed. Guidance on the validation of analytical methods and on the assessment of linearity, precision, bias and fitness for the intended use.
+3. **ICH Q2(R2) (2023).** *Validation of Analytical Procedures.* Regulatory expectations for validation, experimental design and the evaluation of the performance of analytical procedures.
+4. **Montgomery, D. C.; Peck, E. A.; Vining, G. G. (2021).** *Introduction to Linear Regression Analysis*, 6th ed. Wiley. Reference for least-squares estimation, coefficient tests, residual diagnostics, leverage and Cook's distance.
+5. **ValCurvaR.** Package that organises the data validation, the OLS/WLS fit, the diagnostics, the back-calculation and the plots in this report. It uses `stats` (linear regression and basic tests), `lmtest` (Breusch-Pagan, Goldfeld-Quandt, Durbin-Watson and Breusch-Godfrey), `nortest` (Anderson-Darling and Lilliefors), `outliers` (Grubbs), `graphics` and `grDevices` (plots); `knitr` and `rmarkdown` build the document.
 
-# Dados de entrada
+# Input data
 
-Foram avaliadas **`r nrow(dados)` respostas**, provenientes de **`r nrow(niveis)` niveis de concentracao**. Foram usadas de **`r n_rep[1]` a `r n_rep[2]` replicatas por nivel**.
+**`r nrow(dados)` responses** from **`r nrow(niveis)` concentration levels** were assessed, with **`r n_rep[1]` to `r n_rep[2]` replicates per level**.
 
 ```{r dados-entrada}
-tabela(dados_largos,"Dados de entrada em formato horizontal: uma linha por nivel de concentracao")
+tabela(dados_largos,"Input data in wide format: one row per concentration level")
 ```
 
-## Analise descritiva por nivel
+## Descriptive analysis per level
 
-Para cada nivel, a tabela informa a media do sinal, o desvio-padrao (DP) e o coeficiente de variacao (CV), calculado como $CV(\%) = 100s/\bar{y}$.
+For each level, the table gives the mean signal, the standard deviation (SD) and the coefficient of variation (CV), computed as $CV(\%) = 100s/\bar{y}$.
 
 ```{r resumo-niveis}
-names(niveis) <- c("Concentracao","Numero de replicatas","Media do sinal","Desvio-padrao do sinal","CV (%)")
-tabela(niveis,"Estatisticas descritivas por nivel de concentracao")
+names(niveis) <- c("Concentration","Number of replicates","Mean signal","Signal standard deviation","CV (%)")
+tabela(niveis,"Descriptive statistics per concentration level")
 ```
 
-# Descricao dos testes e dos metodos de estimacao
+# Tests and estimation methods
 
-## Modelo e minimos quadrados ordinarios
+## Model and ordinary least squares
 
-O modelo linear de calibracao e $y_i = \beta_0 + \beta_1x_i + \varepsilon_i$, em que $x_i$ e a concentracao, $y_i$ e o sinal, $\beta_0$ e o intercepto, $\beta_1$ e a sensibilidade e $\varepsilon_i$ e o erro aleatorio.
+The linear calibration model is $y_i = \beta_0 + \beta_1x_i + \varepsilon_i$, where $x_i$ is the concentration, $y_i$ the signal, $\beta_0$ the intercept, $\beta_1$ the sensitivity and $\varepsilon_i$ the random error.
 
-No **metodo dos minimos quadrados ordinarios (OLS, *Ordinary Least Squares*)**, os estimadores minimizam $SSE = \sum_{i=1}^{n}(y_i-\beta_0-\beta_1x_i)^2$. As estimativas sao $\hat\beta_1=\sum(x_i-\bar{x})(y_i-\bar{y})/\sum(x_i-\bar{x})^2$ e $\hat\beta_0=\bar{y}-\hat\beta_1\bar{x}$. O OLS e apropriado quando a variancia dos residuos pode ser considerada constante.
+In **ordinary least squares (OLS)**, the estimators minimise $SSE = \sum_{i=1}^{n}(y_i-\beta_0-\beta_1x_i)^2$. The estimates are $\hat\beta_1=\sum(x_i-\bar{x})(y_i-\bar{y})/\sum(x_i-\bar{x})^2$ and $\hat\beta_0=\bar{y}-\hat\beta_1\bar{x}$. OLS is appropriate when the residual variance can be taken as constant.
 
-## Minimos quadrados ponderados
+## Weighted least squares
 
-No **metodo dos minimos quadrados ponderados (WLS, *Weighted Least Squares*)**, minimiza-se $SSE_w = \sum_{i=1}^{n}w_i(y_i-\beta_0-\beta_1x_i)^2$, em que $w_i$ e o peso da observacao. Quando a estrategia e `variancia_nivel`, $w_i=1/s^2_{y,x_i}$, o inverso da variancia experimental no nivel; as alternativas do pacote sao $1/|x_i|$, $1/x_i^2$, $1/|y_i|$ e $1/y_i^2$. WLS e considerado quando os testes e o grafico de variancia indicam heterocedasticidade. Os testes de variancia, falta de ajuste, curvatura, normalidade, independencia e influencia continuam sendo apresentados para verificar a adequacao do ajuste ponderado.
+In **weighted least squares (WLS)**, $SSE_w = \sum_{i=1}^{n}w_i(y_i-\beta_0-\beta_1x_i)^2$ is minimised, where $w_i$ is the weight of the observation. With the `variancia_nivel` strategy, $w_i=1/s^2_{y,x_i}$, the inverse of the experimental variance at the level; with `modelo_dp`, $w_i$ is the inverse square of a straight line fitted to the level standard deviations; the other options are $1/|x_i|$, $1/x_i^2$, $1/|y_i|$ and $1/y_i^2$. WLS is considered when the tests and the variance plot indicate heteroscedasticity. The variance, lack-of-fit, curvature, normality, independence and influence tests are still reported to check the adequacy of the weighted fit.
 
-O ajuste deste relatorio usa **`r toupper(ajuste$metodo)`**. A estrategia de pesos e **`r ajuste$estrategia_pesos`**.
+This report uses **`r toupper(ajuste$metodo)`**. The weighting strategy is **`r ajuste$estrategia_pesos`**.
 
-## Testes aplicados
+## Tests applied
 
 ```{r descricao-testes}
-tabela(resultado_teste(rbind(homocedasticidade,linearidade,normalidade,independencia)),"Resultados dos testes aplicados (alpha = 0,05)")
+tabela(resultado_teste(rbind(homocedasticidade,linearidade,normalidade,independencia)),"Results of the tests applied (alpha = 0.05)")
 ```
 
-Para Grubbs, a hipotese nula e que nao existe residuo extremo; o teste e uma triagem para investigacao e nao autoriza exclusao automatica de dados. Para os testes de coeficientes, $H_0: \beta_j=0$ e $H_1: \beta_j\ne0$.
+For Grubbs, the null hypothesis is that there is no extreme residual; the test is a screening for investigation and does not authorise the automatic exclusion of data. For the coefficient tests, $H_0: \beta_j=0$ and $H_1: \beta_j\ne0$.
 
-# Modelo de regressao
+# Regression model
 
-## Estimacao e pesos
+## Estimation and weights
 
-O modelo estimado foi $\hat y = `r formatC(stats::coef(ajuste$modelo)[1],digits=4,format="fg",decimal.mark=",")` + (`r formatC(stats::coef(ajuste$modelo)[2],digits=4,format="fg",decimal.mark=",")`)x$. O valor de $R^2$ e `r formatC(summary(ajuste$modelo)$r.squared,digits=4,format="f",decimal.mark=",")`; ele e descritivo e nao e usado isoladamente para aprovar a curva.
+The fitted model is $\hat y = `r formatC(stats::coef(ajuste$modelo)[1],digits=4,format="fg")` + (`r formatC(stats::coef(ajuste$modelo)[2],digits=4,format="fg")`)x`r if (ValCurvaR:::.grau(ajuste)==2L) paste0(" + (",formatC(stats::coef(ajuste$modelo)[3],digits=4,format="fg"),")x^2") else ""`$. The value of $R^2$ is `r formatC(summary(ajuste$modelo)$r.squared,digits=4,format="f")`; it is descriptive and is not used on its own to approve the curve.
 
 ```{r pesos}
-if(ajuste$metodo=="wls") tabela(pesos_tabela,"Pesos efetivamente usados no ajuste WLS") else cat("No ajuste OLS, todos os pesos sao iguais a 1; portanto, nao ha ponderacao das observacoes.")
+if(ajuste$metodo=="wls") tabela(pesos_tabela,"Weights used in the WLS fit") else cat("In the OLS fit all weights are equal to 1; the observations are not weighted.")
 ```
 
-## Coeficientes e testes t
+## Coefficients and t tests
 
 ```{r coeficientes}
-tabela(coeficientes,paste0("Coeficientes e testes t do modelo ",toupper(ajuste$metodo)))
+tabela(coeficientes,paste0("Coefficients and t tests of the ",toupper(ajuste$metodo)," model"))
 ```
 
-```{r curva, fig.cap='Curva de calibracao, dados individuais, centroides e limites de predicao. A legenda esta na lateral.'}
+```{r curva, fig.cap='Calibration curve, individual data, centroids and prediction limits. The legend is at the side.'}
 grafico_calibracao(ajuste)
 ```
 
-## Variancia, falta de ajuste e curvatura
+## Variance, lack of fit and curvature
 
 ```{r variancia-testes}
-tabela(resultado_teste(homocedasticidade),"Testes de homocedasticidade")
-tabela(resultado_teste(linearidade),"Falta de ajuste e investigacao de curvatura")
+tabela(resultado_teste(homocedasticidade),"Homoscedasticity tests")
+tabela(resultado_teste(linearidade),"Lack of fit and investigation of curvature")
 ```
 
-```{r variancia, fig.cap='Variancia do sinal por nivel de concentracao. A legenda esta na lateral.'}
+```{r variancia, fig.cap='Signal variance per concentration level. The legend is at the side.'}
 grafico_variancia(ajuste)
 ```
 
-# Analise de residuos e influencia
+# Residual and influence analysis
 
-## Normalidade e independencia
+## Normality and independence
 
 ```{r testes-residuos}
-tabela(resultado_teste(normalidade),"Testes de normalidade dos residuos")
-tabela(resultado_teste(independencia),"Testes de independencia dos residuos")
+tabela(resultado_teste(normalidade),"Normality tests of the residuals")
+tabela(resultado_teste(independencia),"Independence tests of the residuals")
 ```
 
-```{r residuos, fig.cap='Residuos padronizados em funcao da concentracao. A legenda esta na lateral.'}
+```{r residuos, fig.cap='Standardized residuals against concentration. The legend is at the side.'}
 grafico_residuos(ajuste)
 ```
 
-```{r qq, fig.cap='Grafico Q-Q dos residuos padronizados, com envelope normal. A legenda esta na lateral.'}
+```{r qq, fig.cap='Q-Q plot of the standardized residuals with a normal envelope. The legend is at the side.'}
 grafico_qq(ajuste,semente=2026)
 ```
 
-## Valores extremos e influencia
+## Extreme values and influence
 
 ```{r influencia}
-tabela(resultado_teste(teste("Grubbs",diag$grubbs,"nao ha residuo extremo","triagem de valor extremo")),"Teste de Grubbs")
-tabela(residuos_extremos,"Residuos extremos para todas as observacoes")
-tabela(medidas_influencia,"Medidas de influencia para todas as observacoes")
-tabela(investigar,"Observacoes sinalizadas para investigacao")
+tabela(resultado_teste(teste("Grubbs",diag$grubbs,"there is no extreme residual","screening for extreme values")),"Grubbs test")
+tabela(residuos_extremos,"Extreme residuals for all observations")
+tabela(medidas_influencia,"Influence measures for all observations")
+tabela(investigar,"Observations flagged for investigation")
 ```
 
-```{r influencia-grafico, fig.cap='Distancia de Cook e alavancagem; linhas tracejadas sao limites de triagem e legendas estao na lateral.'}
+```{r influencia-grafico, fig.cap="Cook's distance and leverage; dashed lines are screening limits and the legends are at the side."}
 grafico_influencia(ajuste)
 ```
 
-## Retrocalculo e incerteza
+## Back-calculation and uncertainty
 
 ```{r adequacao}
-names(adequacao$criterios) <- c("Criterio","Valor","Limite","Status")
-names(adequacao$retrocalculo_por_nivel) <- c("Concentracao","Vies (%)","Erro absoluto medio (%)")
-tabela(adequacao$criterios,"Criterios de aceitacao informados")
-tabela(adequacao$retrocalculo_por_nivel,"Retrocalculo por nivel")
+names(adequacao$criterios) <- c("Criterion","Value","Limit","Status")
+names(adequacao$retrocalculo_por_nivel) <- c("Concentration","Bias (%)","Mean absolute error (%)")
+tabela(adequacao$criterios,"Acceptance criteria supplied")
+tabela(adequacao$retrocalculo_por_nivel,"Back-calculation per level")
 ```
 
-```{r incerteza, fig.cap='Incerteza da predicao inversa para diferentes numeros de replicatas. A legenda esta na lateral.'}
+```{r incerteza, fig.cap='Inverse prediction uncertainty for different numbers of replicates. The legend is at the side.'}
 grafico_incerteza_predicao(ajuste)
 ```

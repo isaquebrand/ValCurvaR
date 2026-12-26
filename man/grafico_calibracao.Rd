@@ -4,12 +4,21 @@
 \alias{grafico_calibracao}
 \title{Plot an analytical calibration diagram}
 \usage{
-grafico_calibracao(ajuste, nivel = 0.95, ...)
+grafico_calibracao(
+  ajuste,
+  nivel = 0.95,
+  modelo_sinal = c("pesos", "dp_linear"),
+  ...
+)
 }
 \arguments{
 \item{ajuste}{A \code{valcurva_fit} object.}
 
 \item{nivel}{Confidence level for prediction limits.}
+
+\item{modelo_sinal}{Signal-variance model used for the limits; see
+\code{\link[=retrocalcular_concentracao]{retrocalcular_concentracao()}}. For WLS the limits widen where the
+signal variance is larger.}
 
 \item{...}{Graphical parameters passed to \code{\link[graphics:plot]{graphics::plot()}}.}
 }

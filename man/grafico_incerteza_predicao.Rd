@@ -4,12 +4,20 @@
 \alias{grafico_incerteza_predicao}
 \title{Plot inverse prediction uncertainty over the calibration range}
 \usage{
-grafico_incerteza_predicao(ajuste, k = c(1, 2, 3, 4, 9, 16))
+grafico_incerteza_predicao(
+  ajuste,
+  k = c(1, 2, 3, 4, 9, 16),
+  modelo_sinal = c("pesos", "dp_linear")
+)
 }
 \arguments{
 \item{ajuste}{A \code{valcurva_fit} object.}
 
 \item{k}{Numeric vector of numbers of replicate measurements.}
+
+\item{modelo_sinal}{Signal-variance model; see \code{\link[=retrocalcular_concentracao]{retrocalcular_concentracao()}}.
+The curve uses the same propagation as the back-calculation, so for WLS
+it follows the weight model across the range.}
 }
 \value{
 Invisibly, plotted uncertainty data.

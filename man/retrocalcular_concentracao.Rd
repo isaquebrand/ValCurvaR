@@ -10,7 +10,8 @@ retrocalcular_concentracao(
   k = 1L,
   u_sinal = NULL,
   nivel = 0.95,
-  fator_cobertura = NULL
+  fator_cobertura = NULL,
+  modelo_sinal = c("pesos", "dp_linear")
 )
 }
 \arguments{
@@ -20,22 +21,40 @@ retrocalcular_concentracao(
 
 \item{k}{Number of replicate signals averaged for each result.}
 
-\item{u_sinal}{Standard uncertainty of each reported signal. If \code{NULL}, the
-residual standard deviation of the fit divided by \code{sqrt(k)} is used as a
-data-derived estimate.}
+\item{u_sinal}{Standard uncertainty of each reported (mean) signal. If
+\code{NULL}, it is derived from the fit: \code{sqrt(var(y | x) / k)}, where
+\code{var(y | x)} is the residual variance for OLS and \code{escala / w(x)} for WLS,
+with \code{w(x)} the weight at the predicted concentration (\code{escala} is the
+weighted residual variance, or 1 with \code{covariancia = "pesos_absolutos"}).}
 
 \item{nivel}{Confidence level.}
 
 \item{fator_cobertura}{Optional coverage factor. If \code{NULL}, a two-sided
-Student t factor using the regression degrees of freedom is used. This
-keeps the correlated regression coefficients as one uncertainty block.}
+Student t factor using the regression degrees of freedom is used.}
+
+\item{modelo_sinal}{How \code{var(y | x)} is obtained when \code{u_sinal} is \code{NULL}:
+\code{"pesos"} (from the fit, as above) or \code{"dp_linear"} (square of a straight
+line fitted to the level standard deviations against concentration).}
 }
 \value{
 A data frame with concentration, combined and expanded GUM
-uncertainty, and the individual variance contributions.
+uncertainty, and the individual variance contributions (in squared
+concentration units). \code{contribuicao_cov_intercepto_inclinacao} holds the
+sum of all covariance terms. \code{dentro_faixa} tells whether the
+concentration lies within the calibrated range.
 }
 \description{
-The measurement model is \code{x = (y - a) / b}. The covariance of the fitted
-intercept (\code{a}) and slope (\code{b}) is retained explicitly in the combined
-uncertainty. It must not be discarded or treated as two independent inputs.
+The measurement model is the inverse of the fitted calibration function
+(\code{x = (y - a) / b} for a straight line; the root on the monotonic branch for
+a parabola). The full covariance matrix of the fitted coefficients is kept
+in the combined uncertainty: \verb{u2(x) = [u2(y) + g'Vg] / f'(x)^2}, with
+\verb{g = (1, x, x^2)}.
+}
+\details{
+Two warnings are issued, without blocking the calculation, because
+the propagated uncertainty assumes an adequate model used inside its
+range: when the lack-of-fit test of the fit is significant at 5\% (the
+residual variance then mixes model error with repeatability, and the
+uncertainty is not reliable), and when a back-calculated concentration
+falls outside the calibrated range (extrapolation).
 }

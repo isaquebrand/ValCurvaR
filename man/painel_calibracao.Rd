@@ -2,7 +2,7 @@
 % Please edit documentation in R/graficos.R
 \name{painel_calibracao}
 \alias{painel_calibracao}
-\title{Create the four-panel calibration figure}
+\title{Create the six-panel calibration figure}
 \usage{
 painel_calibracao(ajuste, k = c(1, 2, 3, 4, 9, 16))
 }
@@ -15,5 +15,5 @@ painel_calibracao(ajuste, k = c(1, 2, 3, 4, 9, 16))
 Invisibly, \code{ajuste}.
 }
 \description{
-Create the four-panel calibration figure
+Create the six-panel calibration figure
 }

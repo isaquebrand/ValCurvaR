@@ -1,12 +1,14 @@
 .valcurva_abort <- function(message) stop(message, call. = FALSE)
 
+.valcurva_warn <- function(message) warning(message, call. = FALSE)
+
 .valcurva_name <- function(data, expression) {
   if (is.symbol(expression)) {
     name <- as.character(expression)
     if (name %in% names(data)) return(name)
   }
   if (is.character(expression) && length(expression) == 1L && expression %in% names(data)) return(expression)
-  .valcurva_abort("Informe uma coluna existente por nome ou sem aspas.")
+  .valcurva_abort("Supply an existing column, quoted or unquoted.")
 }
 
 .valcurva_palette <- function() {

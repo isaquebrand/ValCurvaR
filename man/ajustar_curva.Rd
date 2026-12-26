@@ -7,17 +7,34 @@
 ajustar_curva(
   dados,
   metodo = c("auto", "ols", "wls"),
-  pesos = c("variancia_nivel", "1/x", "1/x2", "1/y", "1/y2")
+  pesos = c("variancia_nivel", "modelo_dp", "1/x", "1/x2", "1/y", "1/y2"),
+  grau = 1L,
+  covariancia = c("escalada", "pesos_absolutos")
 )
 }
 \arguments{
 \item{dados}{Validated data from \code{\link[=validar_curva]{validar_curva()}} or a data frame with
 internal \code{.x} and \code{.y} columns.}
 
-\item{metodo}{One of \code{"auto"}, \code{"ols"} or \code{"wls"}.}
+\item{metodo}{One of \code{"auto"}, \code{"ols"} or \code{"wls"}. With \code{"auto"}, WLS is
+chosen when the Brown-Forsythe test (p < 0.05) or the Cochran test
+(statistic above its 5\% critical value) indicates unequal variances; the
+result of both tests is stored in \code{selecao}.}
 
 \item{pesos}{WLS strategy. \code{"variancia_nivel"} uses the inverse experimental
-variance at each concentration; other choices are empirical alternatives.}
+variance at each concentration; \code{"modelo_dp"} uses the inverse square of a
+straight line fitted to the level standard deviations against
+concentration, which smooths variances estimated from few replicates;
+the other choices are empirical relative weights.}
+
+\item{grau}{Polynomial degree of the calibration function: \code{1} (straight
+line) or \code{2} (parabola).}
+
+\item{covariancia}{How the coefficient covariance matrix is obtained for
+WLS. \code{"escalada"} multiplies it by the weighted residual variance, as
+\code{\link[stats:lm]{stats::lm()}} does. \code{"pesos_absolutos"} treats inverse-variance weights as
+known (scale fixed at 1); it is only allowed with \code{"variancia_nivel"} or
+\code{"modelo_dp"}. Ignored for OLS.}
 }
 \value{
 A \code{valcurva_fit} object.

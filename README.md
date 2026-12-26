@@ -1,11 +1,12 @@
 # ValCurvaR
 
-Ferramentas transparentes para estudo de linearidade e validação de curvas
-analíticas em R. O pacote preserva as replicatas, avalia falta de ajuste e
-heterocedasticidade, compara OLS e WLS e produz gráficos de calibração,
-resíduos, variância e incerteza de predição.
+Transparent tools for linearity studies and the validation of analytical
+calibration curves in R. The package keeps the replicates, assesses lack of
+fit and heteroscedasticity, compares OLS and WLS fits, propagates the
+uncertainty of back-calculated concentrations (GUM and Monte Carlo) and
+draws calibration, residual, variance and prediction-uncertainty plots.
 
-## Exemplo mínimo
+## Minimal example
 
 ```r
 dados <- validar_curva(dados_brutos, concentracao, sinal, replica)
@@ -14,23 +15,24 @@ diagnosticos <- diagnosticar_curva(ajuste)
 painel_calibracao(ajuste)
 ```
 
-Para uma tabela horizontal, informe somente a coluna de concentracao. As demais
-colunas numericas serao tratadas como replicatas e convertidas automaticamente:
+For a wide table, supply only the concentration column. Every other numeric
+column is treated as a replicate and converted automatically:
 
 ```r
 curva <- validar_curva(dados_horizontais, concentracao)
 ```
 
-O resultado automático é uma recomendação baseada em diagnósticos; a decisão
-de aprovar a faixa e o modelo continua documentada pelo laboratório.
+The automatic choice is a recommendation based on diagnostics; the decision
+to approve the range and the model remains with the laboratory.
 
-## Diagnosticos adicionais
+## Additional diagnostics
 
-`diagnosticar_curva()` reune Shapiro-Wilk, Anderson-Darling,
-Kolmogorov-Smirnov com correcao de Lilliefors e Ryan-Joiner para os residuos;
-Brown-Forsythe, Breusch-Pagan, Goldfeld-Quandt e Cochran para variancia;
-Durbin-Watson e Breusch-Godfrey para independencia; e residuos padronizados e
-studentizados, alavancagem, Cook, DFFITS, DFBETAS e Grubbs para influencia.
+`diagnosticar_curva()` collects Shapiro-Wilk, Anderson-Darling,
+Kolmogorov-Smirnov with the Lilliefors correction and Ryan-Joiner for the
+residuals; Brown-Forsythe, Breusch-Pagan, Goldfeld-Quandt and Cochran for the
+variance; Durbin-Watson and Breusch-Godfrey for independence; and
+standardized and studentized residuals, leverage, Cook's distance, DFFITS,
+DFBETAS and Grubbs for influence.
 
 ```r
 diagnosticos$normalidade
@@ -42,21 +44,32 @@ grafico_influencia(ajuste)
 analisar_sensibilidade(ajuste)
 ```
 
-`analisar_sensibilidade()` ajusta modelos deixando uma observacao de fora
-somente para medir seu impacto nos estimadores. Ela nunca altera os dados nem
-recomenda a exclusao automatica de uma medicao. O pacote nao transforma os
-dados para tentar obter normalidade.
+`analisar_sensibilidade()` refits the model leaving one observation out only
+to measure its impact on the estimates. It never changes the data nor
+recommends the automatic exclusion of a measurement. The package does not
+transform the data to force normality.
 
-## Relatorio completo em PDF
+## Uncertainty of back-calculated concentrations
 
-Com o ajuste pronto, gere um relatorio tecnico completo por R Markdown com um
-unico comando:
+```r
+retrocalcular_concentracao(ajuste, sinal = 0.133, k = 2)
+incerteza_monte_carlo(ajuste, sinal = 0.133, k = 2, semente = 1)
+```
+
+Both functions warn, without blocking the calculation, when the curve shows
+significant lack of fit or when a concentration falls outside the calibrated
+range.
+
+## Full PDF report
+
+Once the curve is fitted, a complete technical report is generated through
+R Markdown with a single command:
 
 ```r
 gerar_relatorio_pdf(ajuste, "relatorio-calibracao.pdf")
 ```
 
-## Exemplo Eurachem A5.2
+## Example data
 
 ```r
 dados <- dados_eurachem_a52()
@@ -66,3 +79,7 @@ ajuste_wls <- ajustar_curva(curva, metodo = "wls")
 comparar_modelos(ajuste_ols, ajuste_wls)
 painel_calibracao(ajuste_wls)
 ```
+
+`dados_enxofre_magalhaes2024()` provides the sulfur calibration data of
+de Magalhaes et al. (2024), used by the package tests to reproduce that
+article's results.

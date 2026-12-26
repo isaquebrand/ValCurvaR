@@ -22,3 +22,8 @@ No universal acceptance limits are imposed. Supply only the limits applicable
 to the analytical procedure, matrix, and intended range. A missing criterion
 is reported as not assessed rather than silently approved.
 }
+\details{
+The relative back-calculation error is undefined at zero
+concentration; such levels are reported with \code{NA} relative error, keep
+their absolute error, and are left out of the relative-error criterion.
+}

@@ -1,7 +1,7 @@
 Package: ValCurvaR
 Type: Package
 Title: Validation of Analytical Calibration Curves
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: 
     person(given = "Isaque Wilkson de Sousa", family = "Brandão", role = c("aut", "cre"),
            email = "isaquebrand@gmail.com")
@@ -10,10 +10,10 @@ Description: Provides transparent tools for fitting and evaluating analytical
     together with lack-of-fit, heteroscedasticity and influence diagnostics,
     back-calculation, prediction uncertainty and publication-ready base graphics.
     The workflow is designed to support validation studies rather than rely on
-    a single goodness-of-fit statistic. Methods follow Magnusson and Ornemark
-    (2014) <https://www.eurachem.org/images/stories/Guides/pdf/MV_guide_2nd_ed_EN.pdf>
-    and International Council for Harmonisation (2023)
-    <https://database.ich.org/sites/default/files/ICH_Q2%28R2%29_Guideline_2023_1130_ErrorCorrection_2025.pdf>.
+    a single goodness-of-fit statistic. Methods follow the Eurachem guide
+    "The Fitness for Purpose of Analytical Methods", 3rd edition (Cantwell,
+    2025), and the guideline "Validation of Analytical Procedures Q2(R2)"
+    (International Council for Harmonisation, 2023).
 License: MIT + file LICENSE
 URL: https://github.com/isaquebrand/ValCurvaR
 BugReports: https://github.com/isaquebrand/ValCurvaR/issues
@@ -33,4 +33,4 @@ Suggests:
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.2
