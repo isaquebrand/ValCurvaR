@@ -26,7 +26,7 @@ test_that("WLS uses experimental variance weights by level", {
 
 test_that("validation rejects insufficient levels", {
   d <- data.frame(x = c(1, 1, 2, 2), y = c(1, 1, 2, 2))
-  expect_error(validar_curva(d, x, y), "tres niveis")
+  expect_error(validar_curva(d, x, y), "three concentration levels")
 })
 
 test_that("horizontal input is converted directly to long format", {

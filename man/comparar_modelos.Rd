@@ -15,5 +15,9 @@ comparar_modelos(ols, wls)
 A data frame intended as decision support, not an automatic approval.
 }
 \description{
-Compare OLS and WLS calibration models
+Every column is computed on the same, unweighted scale for both fits, so
+the rows can be compared: \code{r2} is \code{1 - SQres/SQtot} with unweighted sums,
+and \code{rmse_sinal} is the unweighted root mean squared residual. The relative
+back-calculation error ignores levels at zero concentration, where it is
+undefined.
 }

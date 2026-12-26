@@ -9,13 +9,13 @@
 #' @return Invisibly, the normalized path to the generated PDF.
 #' @export
 gerar_relatorio_pdf <- function(ajuste, arquivo = file.path(tempdir(), "relatorio-calibracao.pdf"),
-                                titulo = "Relatorio de validacao da curva de calibracao",
+                                titulo = "Calibration curve validation report",
                                 criterios = list(), quiet = TRUE) {
-  if (!inherits(ajuste, "valcurva_fit")) .valcurva_abort("`ajuste` deve ser um objeto `valcurva_fit`.")
+  if (!inherits(ajuste, "valcurva_fit")) .valcurva_abort("`ajuste` must be a `valcurva_fit` object.")
   if (!requireNamespace("rmarkdown", quietly = TRUE) || !requireNamespace("knitr", quietly = TRUE))
-    .valcurva_abort("Instale os pacotes `rmarkdown` e `knitr` para gerar o PDF.")
+    .valcurva_abort("Install the `rmarkdown` and `knitr` packages to generate the PDF.")
   template <- system.file("rmarkdown", "relatorio-calibracao.Rmd", package = "ValCurvaR")
-  if (!nzchar(template)) .valcurva_abort("O modelo R Markdown nao foi encontrado; reinstale o pacote.")
+  if (!nzchar(template)) .valcurva_abort("The R Markdown template was not found; reinstall the package.")
   arquivo <- normalizePath(arquivo, winslash = "/", mustWork = FALSE)
   diretorio <- dirname(arquivo)
   if (!dir.exists(diretorio)) dir.create(diretorio, recursive = TRUE, showWarnings = FALSE)

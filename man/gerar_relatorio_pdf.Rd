@@ -7,7 +7,7 @@
 gerar_relatorio_pdf(
   ajuste,
   arquivo = file.path(tempdir(), "relatorio-calibracao.pdf"),
-  titulo = "Relatorio de validacao da curva de calibracao",
+  titulo = "Calibration curve validation report",
   criterios = list(),
   quiet = TRUE
 )
