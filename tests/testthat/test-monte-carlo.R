@@ -23,7 +23,7 @@ test_that("With absolute weights the Monte Carlo reproduces the article's WLS un
   w <- ajustar_curva(curva_s(), "wls", pesos = "variancia_nivel", covariancia = "pesos_absolutos")
   m <- suppressWarnings(incerteza_monte_carlo(w, c(1860.67, 4174.33), modelo_sinal = "dp_linear", n = 2e5, semente = 1))
   expect_equal(m$u_mc, c(0.39, 0.58), tolerance = 1e-2)
-  expect_equal(m$fator_gum, rep(qnorm(.975), 2))
+  expect_equal(m$fator_gum, rep(qt(.975, df.residual(w$modelo)), 2))
   expect_equal(m$u_mc, m$u_gum, tolerance = 5e-3)
 })
 
@@ -60,4 +60,14 @@ test_that("Monte Carlo graph runs", {
   expect_invisible(grafico_monte_carlo(m, 2))
   expect_invisible(grafico_monte_carlo(m, 1, main = "titulo", xlab = "Cd"))
   expect_error(grafico_monte_carlo(m, 3), "indice")
+})
+
+test_that("GUM and Monte Carlo use the same coverage factor, also with absolute weights", {
+  for (cv in c("escalada", "pesos_absolutos")) {
+    w <- ajustar_curva(curva_s(), "wls", pesos = "variancia_nivel", covariancia = cv)
+    z <- suppressWarnings(retrocalcular_concentracao(w, 4174.33))
+    m <- suppressWarnings(incerteza_monte_carlo(w, 4174.33, n = 2e5, semente = 1))
+    expect_equal(m$U_gum, z$U_expandida)
+    expect_equal((m$limite_superior_mc - m$limite_inferior_mc) / 2, z$U_expandida, tolerance = 2e-2)
+  }
 })

@@ -1,5 +1,10 @@
 # ValCurvaR
 
+> **Warning:** version 0.1.0 (CRAN) miscalculates the uncertainty of
+> back-calculated concentrations in weighted (WLS) fits. OLS results and all
+> concentrations are correct. Until 0.1.1 reaches CRAN, install the fixed
+> version: `remotes::install_github("isaquebrand/ValCurvaR")`
+
 Transparent tools for linearity studies and the validation of analytical
 calibration curves in R. The package keeps the replicates, assesses lack of
 fit and heteroscedasticity, compares OLS and WLS fits, propagates the

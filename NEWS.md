@@ -38,8 +38,9 @@
   calibrated range; the output gains the column `dentro_faixa`.
 * `incerteza_monte_carlo()` and `grafico_monte_carlo()`: Monte Carlo
   uncertainty of the predicted concentration (JCGM 101:2008), with exact
-  inversion of the curve in every trial, a multivariate t distribution when
-  the covariance is estimated from the residuals, optional (and correlated)
+  inversion of the curve in every trial, a multivariate t distribution for the
+  coefficients (also with absolute weights, so that the coverage factor is the
+  same as in `retrocalcular_concentracao()`), optional (and correlated)
   uncertainty of the standards' concentrations, and validation of the GUM
   result with control of the numerical precision.
 * Diagnostic `ajuste_pesos`: weighted chi-square and chi-square/df ratio.

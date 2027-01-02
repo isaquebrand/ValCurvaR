@@ -7,12 +7,13 @@
 #' inverting the calibration function exactly (straight line or parabola).
 #'
 #' Coefficients are drawn from a multivariate distribution centred on the
-#' fitted values with the covariance matrix of the fit. When that matrix is
-#' estimated from the residuals (OLS, or WLS with `covariancia = "escalada"`),
-#' a scaled multivariate t distribution with the regression degrees of freedom
-#' is used, as JCGM 101 (6.4.9) prescribes for a variance estimated from data;
-#' the same scale draw is applied to the signal uncertainty when it also comes
-#' from the residuals. With absolute weights, normal distributions are used.
+#' fitted values with the covariance matrix of the fit: a scaled multivariate t
+#' distribution with the regression degrees of freedom, as JCGM 101 (6.4.9)
+#' prescribes for a variance estimated from data. The same scale draw is
+#' applied to the signal uncertainty when it also comes from the fit. Absolute
+#' weights follow the same rule, because their variances are estimated from a
+#' finite number of replicates; this matches the Student t factor used by
+#' [retrocalcular_concentracao()].
 #'
 #' When `u_padroes` is given, the concentration of each standard level is also
 #' drawn (all replicates of a level share the draw, since they come from the
@@ -26,10 +27,8 @@
 #' uncertainty written with `digitos` significant digits as `c x 10^l`, the
 #' tolerance is `0.5 x 10^l`, and the GUM result is validated when both
 #' interval endpoints differ from the Monte Carlo ones by no more than it.
-#' `U_gum` uses the coverage factor consistent with the Monte Carlo model:
-#' Student t with the regression degrees of freedom when the covariance is
-#' estimated from the residuals, and the normal quantile with absolute
-#' weights. The numerical standard uncertainty of the Monte Carlo endpoints
+#' `U_gum` uses the Student t factor with the regression degrees of freedom,
+#' as [retrocalcular_concentracao()] does by default. The numerical standard uncertainty of the Monte Carlo endpoints
 #' is estimated from blocks of 10^4 trials (JCGM 101, 7.9). The GUM result is
 #' declared validated only when the larger endpoint difference plus twice that
 #' numerical uncertainty is within the tolerance, and not validated only when
@@ -99,8 +98,7 @@ incerteza_monte_carlo <- function(ajuste, sinal, k = 1L, u_sinal = NULL, n = 2e5
                                     modelo_sinal = modelo_sinal)
   co <- unname(stats::coef(ajuste$modelo)); p <- length(co)
   V <- .covariancia(ajuste); gl <- stats::df.residual(ajuste$modelo)
-  escalada <- ajuste$metodo == "ols" || identical(ajuste$covariancia, "escalada")
-  escala <- if (escalada) gl / stats::rchisq(n, gl) else rep(1, n)
+  escala <- gl / stats::rchisq(n, gl)
   B <- matrix(stats::rnorm(n * p), n, p) %*% .raiz_matriz(V) * sqrt(escala)
   B <- sweep(B, 2, co, `+`)
   if (!is.null(u_padroes)) {
@@ -108,14 +106,14 @@ incerteza_monte_carlo <- function(ajuste, sinal, k = 1L, u_sinal = NULL, n = 2e5
     if (!is.null(desloc)) B <- B + desloc
   }
   sinal_do_ajuste <- is.null(u_sinal) && modelo_sinal == "pesos"
-  fator_sinal <- if (sinal_do_ajuste && escalada) sqrt(escala) else rep(1, n)
+  fator_sinal <- if (sinal_do_ajuste) sqrt(escala) else rep(1, n)
   amostras <- vapply(seq_along(sinal), function(i) {
     y <- sinal[i] + gum$u_sinal[i] * stats::rnorm(n) * fator_sinal
     .inverter_amostras(ajuste, B, y)
   }, numeric(n))
   amostras <- matrix(amostras, nrow = n)
   alfa <- (1 - nivel) / 2
-  fator_gum <- if (escalada) stats::qt(1 - alfa, gl) else stats::qnorm(1 - alfa)
+  fator_gum <- stats::qt(1 - alfa, gl)
   blocos <- n %/% 10000L
   resumo <- lapply(seq_along(sinal), function(i) {
     z <- amostras[, i]; ok <- is.finite(z)

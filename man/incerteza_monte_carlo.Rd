@@ -68,12 +68,13 @@ inverting the calibration function exactly (straight line or parabola).
 }
 \details{
 Coefficients are drawn from a multivariate distribution centred on the
-fitted values with the covariance matrix of the fit. When that matrix is
-estimated from the residuals (OLS, or WLS with \code{covariancia = "escalada"}),
-a scaled multivariate t distribution with the regression degrees of freedom
-is used, as JCGM 101 (6.4.9) prescribes for a variance estimated from data;
-the same scale draw is applied to the signal uncertainty when it also comes
-from the residuals. With absolute weights, normal distributions are used.
+fitted values with the covariance matrix of the fit: a scaled multivariate t
+distribution with the regression degrees of freedom, as JCGM 101 (6.4.9)
+prescribes for a variance estimated from data. The same scale draw is
+applied to the signal uncertainty when it also comes from the fit. Absolute
+weights follow the same rule, because their variances are estimated from a
+finite number of replicates; this matches the Student t factor used by
+\code{\link[=retrocalcular_concentracao]{retrocalcular_concentracao()}}.
 
 When \code{u_padroes} is given, the concentration of each standard level is also
 drawn (all replicates of a level share the draw, since they come from the
@@ -87,10 +88,8 @@ Monte Carlo interval as in JCGM 101 (section 8): with the GUM standard
 uncertainty written with \code{digitos} significant digits as \verb{c x 10^l}, the
 tolerance is \verb{0.5 x 10^l}, and the GUM result is validated when both
 interval endpoints differ from the Monte Carlo ones by no more than it.
-\code{U_gum} uses the coverage factor consistent with the Monte Carlo model:
-Student t with the regression degrees of freedom when the covariance is
-estimated from the residuals, and the normal quantile with absolute
-weights. The numerical standard uncertainty of the Monte Carlo endpoints
+\code{U_gum} uses the Student t factor with the regression degrees of freedom,
+as \code{\link[=retrocalcular_concentracao]{retrocalcular_concentracao()}} does by default. The numerical standard uncertainty of the Monte Carlo endpoints
 is estimated from blocks of 10^4 trials (JCGM 101, 7.9). The GUM result is
 declared validated only when the larger endpoint difference plus twice that
 numerical uncertainty is within the tolerance, and not validated only when
