@@ -1,6 +1,7 @@
 export(ajustar_curva)
 export(analisar_sensibilidade)
 export(avaliar_adequacao)
+export(calcular_limites)
 export(comparar_modelos)
 export(diagnosticar_curva)
 export(dados_eurachem_a52)

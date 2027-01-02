@@ -1,7 +1,7 @@
 Package: ValCurvaR
 Type: Package
 Title: Validation of Analytical Calibration Curves
-Version: 0.1.1
+Version: 0.2.0
 Authors@R: 
     person(given = "Isaque Wilkson de Sousa", family = "Brandão", role = c("aut", "cre"),
            email = "isaquebrand@gmail.com")

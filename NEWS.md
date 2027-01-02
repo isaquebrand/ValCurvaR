@@ -1,3 +1,13 @@
+# ValCurvaR 0.2.0
+
+## New features
+
+* `calcular_limites()`: limits of detection and quantification by four
+  criteria: calibration curve (`3.3 s/b` and `10 s/b`), blank signals,
+  DIN 32645, and the linear calibration approach of ISO 11843-2. It warns
+  about lack of fit, unequal variances, extrapolated limits and calibration
+  ranges too wide for a detection limit.
+
 # ValCurvaR 0.1.1
 
 ## Bug fixes

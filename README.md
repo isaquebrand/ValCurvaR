@@ -65,6 +65,17 @@ Both functions warn, without blocking the calculation, when the curve shows
 significant lack of fit or when a concentration falls outside the calibrated
 range.
 
+## Detection and quantification limits
+
+```r
+calcular_limites(ajuste)                          # 3.3 s/b and 10 s/b
+calcular_limites(ajuste_ols, "din32645")          # constant variance only
+calcular_limites(ajuste, "iso11843")              # critical and minimum detectable value
+calcular_limites(ajuste, "branco", branco = sinais_do_branco)
+```
+
+Calculated limits are estimates: confirm them with samples near that level.
+
 ## Full PDF report
 
 Once the curve is fitted, a complete technical report is generated through
