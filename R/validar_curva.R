@@ -8,6 +8,7 @@
 #'
 #' @param dados A data frame.
 #' @param concentracao Concentration column, supplied bare or as a string.
+#'   Zero is accepted (blank); negative concentrations are refused.
 #' @param sinal Instrumental response column, supplied bare or as a string.
 #'   Omit it for horizontal data with one numeric response column per replicate.
 #' @param replica Optional replicate identifier column.
@@ -28,6 +29,7 @@ validar_curva <- function(dados, concentracao, sinal = NULL, replica = NULL) {
   if (anyNA(x) || anyNA(y) || any(!is.finite(x)) || any(!is.finite(y))) {
     .valcurva_abort("Concentration and signal must be finite, with no missing values.")
   }
+  .valcurva_concentracao_valida(x)
   if (length(unique(x)) < 3L) .valcurva_abort("At least three concentration levels are required.")
   replica_expr <- substitute(replica)
   replica_name <- if (identical(replica_expr, quote(NULL))) NULL else .valcurva_name(dados, replica_expr)
@@ -35,6 +37,13 @@ validar_curva <- function(dados, concentracao, sinal = NULL, replica = NULL) {
   result <- result[order(result$.x, result$.replica), , drop = FALSE]
   attr(result, "valcurva_columns") <- c(concentracao = x_name, sinal = y_name, replica = replica_name)
   result
+}
+
+.valcurva_concentracao_valida <- function(x) {
+  negativas <- sort(unique(x[x < 0]))
+  if (length(negativas))
+    .valcurva_abort(sprintf("Standard concentrations cannot be negative. Found: %s.", paste(format(negativas, trim = TRUE), collapse = ", ")))
+  invisible(TRUE)
 }
 
 .validar_tabela_horizontal <- function(dados, x_name) {
@@ -48,6 +57,7 @@ validar_curva <- function(dados, concentracao, sinal = NULL, replica = NULL) {
   }))
   if (anyNA(longo$.x) || anyNA(longo$.y) || any(!is.finite(longo$.x)) || any(!is.finite(longo$.y)))
     .valcurva_abort("Concentration and signals must be finite, with no missing values.")
+  .valcurva_concentracao_valida(longo$.x)
   if (length(unique(longo$.x)) < 3L) .valcurva_abort("At least three concentration levels are required.")
   longo <- longo[order(longo$.x, longo$.replica), , drop = FALSE]
   attr(longo, "valcurva_columns") <- c(concentracao = x_name, sinal = paste(colunas_resposta, collapse = ", "), replica = "column name")

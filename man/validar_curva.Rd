@@ -9,7 +9,8 @@ validar_curva(dados, concentracao, sinal = NULL, replica = NULL)
 \arguments{
 \item{dados}{A data frame.}
 
-\item{concentracao}{Concentration column, supplied bare or as a string.}
+\item{concentracao}{Concentration column, supplied bare or as a string.
+Zero is accepted (blank); negative concentrations are refused.}
 
 \item{sinal}{Instrumental response column, supplied bare or as a string.
 Omit it for horizontal data with one numeric response column per replicate.}

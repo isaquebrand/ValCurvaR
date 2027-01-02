@@ -15,6 +15,8 @@
 * Automatic selection (`metodo = "auto"`) also considers the Cochran test.
 * Back-calculation relative errors no longer return `Inf` at a zero
   concentration level (`avaliar_adequacao()`, `comparar_modelos()`).
+* `validar_curva()` refuses negative standard concentrations, in long and wide
+  tables. Zero and negative signals are still accepted.
 * `comparar_modelos()` computes R2 and RMSE on the same unweighted scale for
   OLS and WLS.
 * For WLS, normality and Grubbs use weighted residuals, and lack of fit uses
